@@ -843,6 +843,15 @@ async function populateFilePicker() {
 
 function initAppPage() {
 
+    // Share form submit handler for CSP compliance
+    const shareForm = document.getElementById("shareForm");
+    if (shareForm) {
+        shareForm.addEventListener("submit", function(event) {
+            event.preventDefault();
+            shareFile();
+        });
+    }
+
     // Navbar and page button event listeners (declare each only once)
     const dashboardBtn = document.getElementById("dashboardBtn");
     if (dashboardBtn) dashboardBtn.addEventListener("click", goDashboard);
