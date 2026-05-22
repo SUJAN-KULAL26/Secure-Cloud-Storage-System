@@ -842,26 +842,22 @@ async function populateFilePicker() {
 }
 
 function initAppPage() {
-        // Navbar and page button event listeners for upload.html
-        const dashboardBtn = document.getElementById("dashboardBtn");
-        if (dashboardBtn) dashboardBtn.addEventListener("click", goDashboard);
 
-        const logoutBtn = document.getElementById("logoutBtn");
-        if (logoutBtn) logoutBtn.addEventListener("click", logout);
+    // Navbar and page button event listeners (declare each only once)
+    const dashboardBtn = document.getElementById("dashboardBtn");
+    if (dashboardBtn) dashboardBtn.addEventListener("click", goDashboard);
 
-        const backDashboardBtn = document.getElementById("backDashboardBtn");
-        if (backDashboardBtn) backDashboardBtn.addEventListener("click", goDashboard);
-    updateSessionBanner();
+    const logoutBtn = document.getElementById("logoutBtn");
+    if (logoutBtn) logoutBtn.addEventListener("click", logout);
 
-    // Navbar button event listeners
+    const backDashboardBtn = document.getElementById("backDashboardBtn");
+    if (backDashboardBtn) backDashboardBtn.addEventListener("click", goDashboard);
+
     const uploadBtn = document.getElementById("uploadBtn");
     if (uploadBtn) uploadBtn.addEventListener("click", goUpload);
 
     const shareBtn = document.getElementById("shareBtn");
     if (shareBtn) shareBtn.addEventListener("click", goShare);
-
-    const logoutBtn = document.getElementById("logoutBtn");
-    if (logoutBtn) logoutBtn.addEventListener("click", logout);
 
     if (document.getElementById("fileTableBody") || document.getElementById("uploadedFilesBody")) {
         loadFiles();
