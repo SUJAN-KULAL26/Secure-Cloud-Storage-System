@@ -28,8 +28,8 @@
     </div>
 
     <div class="toolbar-actions">
-        <button onclick="goDashboard()" class="action-btn btn-secondary">Dashboard</button>
-        <button onclick="logout()" class="action-btn btn-ghost">Logout</button>
+        <button id="dashboardBtn" class="action-btn btn-secondary">Dashboard</button>
+        <button id="logoutBtn" class="action-btn btn-ghost">Logout</button>
     </div>
 </header>
 
@@ -68,7 +68,7 @@
 
             <div class="button-row">
                 <button type="button" id="uploadButton" class="upload-btn">Encrypt & Upload</button>
-                <button type="button" onclick="goDashboard()" class="action-btn btn-secondary">Back to dashboard</button>
+                <button type="button" id="backDashboardBtn" class="action-btn btn-secondary">Back to dashboard</button>
             </div>
 
             <p id="status" class="status-message"></p>

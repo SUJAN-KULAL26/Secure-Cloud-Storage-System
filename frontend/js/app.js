@@ -842,6 +842,15 @@ async function populateFilePicker() {
 }
 
 function initAppPage() {
+        // Navbar and page button event listeners for upload.html
+        const dashboardBtn = document.getElementById("dashboardBtn");
+        if (dashboardBtn) dashboardBtn.addEventListener("click", goDashboard);
+
+        const logoutBtn = document.getElementById("logoutBtn");
+        if (logoutBtn) logoutBtn.addEventListener("click", logout);
+
+        const backDashboardBtn = document.getElementById("backDashboardBtn");
+        if (backDashboardBtn) backDashboardBtn.addEventListener("click", goDashboard);
     updateSessionBanner();
 
     // Navbar button event listeners
