@@ -119,7 +119,8 @@ public class FileController {
         @RequestParam String email,
         @RequestParam(defaultValue = "VIEW") String permission,
         @RequestParam(required = false) Integer maxDownloads,
-        @RequestParam(required = false) String expiresAt
+        @RequestParam(required = false) String expiresAt,
+        HttpServletRequest request
 ) {
     String normalizedEmail = email == null ? "" : email.trim();
     if (normalizedEmail.isBlank()) {
@@ -176,7 +177,9 @@ public class FileController {
     }
     fileShareRepository.save(share);
 
-    String shareLink = "http://localhost:8080/api/public/download/" + share.getPublicToken();
+    // Dynamically build the share link based on the request host
+    String baseUrl = request.getRequestURL().toString().replace(request.getRequestURI(), "");
+    String shareLink = baseUrl + "/api/public/download/" + share.getPublicToken();
     boolean emailSent = emailService.sendShareLinkEmail(
             normalizedEmail,
             file.getFileName(),
@@ -188,24 +191,19 @@ public class FileController {
         return ResponseEntity.ok("Share created successfully.");
     }
 
-    return ResponseEntity.ok("Share saved. Email delivery is not configured in this environment. Share link: "
-            );
+    return ResponseEntity.ok("Share saved. Email delivery is not configured in this environment. Share link: " + shareLink);
 }
 
     // View shared files
     @GetMapping("/shared-files")
-    public List<SharedFileResponse> getSharedFiles(@RequestParam String email) {
-
+    public List<SharedFileResponse> getSharedFiles(@RequestParam String email, HttpServletRequest request) {
         List<FileShare> shares = fileShareRepository.findBySharedWith(email);
-
         List<SharedFileResponse> result = new ArrayList<>();
-
+        String baseUrl = request.getRequestURL().toString().replace(request.getRequestURI(), "");
         for (FileShare share : shares) {
-
             FileEntity file = fileRepository.findById(share.getFileId()).orElse(null);
-
             if (file != null) {
-                String shareLink = "http://localhost:8080/api/public/download/" + share.getPublicToken();
+                String shareLink = baseUrl + "/api/public/download/" + share.getPublicToken();
                 String permission = share.getPermission() == null ? "VIEW" : share.getPermission();
                 result.add(new SharedFileResponse(
                         file.getFileName(),
@@ -215,7 +213,6 @@ public class FileController {
                 ));
             }
         }
-
         return result;
     }
 
