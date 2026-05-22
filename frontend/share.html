@@ -28,9 +28,9 @@
     </div>
 
     <div class="toolbar-actions">
-        <button onclick="goDashboard()" class="action-btn btn-secondary">Dashboard</button>
-        <button onclick="goUpload()" class="action-btn btn-primary">Upload File</button>
-        <button onclick="logout()" class="action-btn btn-ghost">Logout</button>
+        <button id="dashboardBtn" class="action-btn btn-secondary">Dashboard</button>
+        <button id="uploadBtn" class="action-btn btn-primary">Upload File</button>
+        <button id="logoutBtn" class="action-btn btn-ghost">Logout</button>
     </div>
     </header>
 <div class="share-outer">
@@ -74,7 +74,7 @@
             </div>
             <div class="button-row share-actions">
                 <button type="submit" class="upload-btn">Share file</button>
-                <button type="button" onclick="goDashboard()" class="action-btn btn-secondary">Back to dashboard</button>
+                <button type="button" id="backDashboardBtn" class="action-btn btn-secondary">Back to dashboard</button>
             </div>
             <p id="status" class="status-message share-status"></p>
         </form>
