@@ -844,6 +844,16 @@ async function populateFilePicker() {
 function initAppPage() {
     updateSessionBanner();
 
+    // Navbar button event listeners
+    const uploadBtn = document.getElementById("uploadBtn");
+    if (uploadBtn) uploadBtn.addEventListener("click", goUpload);
+
+    const shareBtn = document.getElementById("shareBtn");
+    if (shareBtn) shareBtn.addEventListener("click", goShare);
+
+    const logoutBtn = document.getElementById("logoutBtn");
+    if (logoutBtn) logoutBtn.addEventListener("click", logout);
+
     if (document.getElementById("fileTableBody") || document.getElementById("uploadedFilesBody")) {
         loadFiles();
     }
