@@ -100,7 +100,6 @@
                         <th>File ID</th>
                         <th>File Name</th>
                         <th>Owner</th>
-                        <th>Storage Path</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -112,9 +111,40 @@
                     </tr>
                 </tbody>
             </table>
-        </div>
+               </div>
     </section>
 </main>
+
+<!-- Encrypted File Modal -->
+<div id="encryptedModal" class="encrypted-modal">
+
+    <div class="encrypted-modal-content">
+
+        <div class="encrypted-modal-header">
+
+            <h2>Encrypted File Content</h2>
+
+            <button
+                id="closeEncryptedModal"
+                class="close-modal-btn"
+            >
+                ✕
+            </button>
+
+        </div>
+
+        <div class="encrypted-modal-body">
+
+            <textarea
+                id="encryptedText"
+                readonly
+            ></textarea>
+
+        </div>
+
+    </div>
+
+</div>
 
 <script src="js/app.js"></script>
 </body>

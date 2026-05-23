@@ -336,6 +336,7 @@ function renderFileTable(files, tableBody, options = {}) {
         const safePath = escapeHtml(file.filePath || "-");
         const buttons = [
     `<button class="action-btn download-btn" data-id="${file.id}">Download</button>`,
+     `<button class="action-btn encrypted-btn" data-id="${file.id}">Encrypted</button>`,
     `<button class="action-btn share-btn">Share</button>`
 ];
 
@@ -372,6 +373,27 @@ document.querySelectorAll(".share-btn").forEach(button => {
         window.location.href = "share.html";
     });
 });
+document.querySelectorAll(".encrypted-btn").forEach(button => {
+    button.addEventListener("click", async () => {
+        try {
+           const response = await fetch(
+    `${BASE_URL}/file/encrypted/${button.dataset.id}`
+);
+
+if (!response.ok) {
+    throw new Error("Failed endpoint");
+}
+
+            const base64 = await response.text();
+            const modal = createEncryptedModal();
+            const textArea = document.getElementById("encryptedBase64Text");
+           
+        } catch (error) {
+            console.error(error);
+            alert("Failed to load encrypted file.");
+        }
+    });
+});
 }
 
 async function loadFiles() {
@@ -389,7 +411,7 @@ async function loadFiles() {
         const response = await fetch(`${BASE_URL}/files?email=${encodeURIComponent(email)}`);
         const files = await response.json();
 
-        renderFileTable(files, tableBody, { showPath: true, allowDelete: true, showId: true });
+        renderFileTable(files, tableBody, { showPath: false, allowDelete: true, showId: true });
 
         if (fileCountLabel) {
             fileCountLabel.textContent = files.length;
@@ -754,7 +776,51 @@ function downloadFile(fileId) {
         showToast("Download failed", err.message || "Unknown error", "error");
     });
 }
+async function deleteFile(fileId) {
 
+    const email = getSessionEmail();
+
+    if (!email) {
+        showToast("Not signed in", "Please login again.", "error");
+        return;
+    }
+
+    const confirmed = confirm("Are you sure you want to delete this file?");
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `${BASE_URL}/file/${fileId}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        const message = await response.text();
+
+        if (!response.ok) {
+            throw new Error(message || "Delete failed");
+        }
+
+        showToast("File deleted", "The file was deleted successfully.", "success");
+
+        loadFiles();
+
+    } catch (error) {
+
+        console.error(error);
+
+        showToast(
+            "Delete failed",
+            error.message || "Unable to delete file.",
+            "error"
+        );
+    }
+}
 function revokeAccess(button) {
     const row = button?.closest("tr");
 
@@ -902,26 +968,82 @@ if (document.readyState === "loading") {
 
 // Modal creation for viewing encrypted file
 function createEncryptedModal() {
-    if (document.getElementById('encryptedModal')) return;
-    const modal = document.createElement('div');
-    modal.id = 'encryptedModal';
-    modal.className = 'modal';
-    modal.innerHTML = `
-        <div class="modal-content">
-            <span class="close" id="closeEncryptedModal">&times;</span>
-            <h2>Encrypted File (Base64)</h2>
-            <textarea id="encryptedBase64Text" readonly style="width:100%;height:200px;"></textarea>
-        </div>
-    `;
-    document.body.appendChild(modal);
-    document.getElementById('closeEncryptedModal').onclick = function() {
-        modal.style.display = 'none';
-    };
-    window.onclick = function(event) {
-        if (event.target == modal) {
-            modal.style.display = 'none';
-        }
-    };
+
+    let modal = document.getElementById("encryptedModal");
+
+    if (!modal) {
+
+        modal = document.createElement("div");
+
+        modal.id = "encryptedModal";
+
+        modal.className = "modal";
+        modal.style.display = "none";
+modal.style.position = "fixed";
+modal.style.top = "0";
+modal.style.left = "0";
+modal.style.width = "100%";
+modal.style.height = "100%";
+modal.style.background = "rgba(0,0,0,0.7)";
+modal.style.justifyContent = "center";
+modal.style.alignItems = "center";
+modal.style.zIndex = "9999";
+document.body.appendChild(modal);
+        modal.innerHTML = `
+         <div
+    class="modal-content"
+    style="
+        background:#081121;
+        padding:30px;
+        width:70%;
+        border-radius:20px;
+        position:relative;
+    "
+>
+                <span class="close" id="closeEncryptedModal">&times;</span>
+
+                <h2>Encrypted File (Base64)</h2>
+
+                <textarea
+                    id="encryptedBase64Text"
+                    readonly
+                    style="
+                        width:100%;
+                        height:250px;
+                        background:#081121;
+                        color:#00ffcc;
+                        border:none;
+                        padding:16px;
+                        border-radius:12px;
+                        font-family:monospace;
+                    "
+                ></textarea>
+
+            </div>
+        `;
+
+        
+
+        document
+            .getElementById("closeEncryptedModal")
+            .addEventListener("click", () => {
+
+                modal.style.display = "none";
+
+            });
+
+        window.addEventListener("click", (event) => {
+
+            if (event.target === modal) {
+
+                modal.style.display = "none";
+
+            }
+
+        });
+    }
+
+    return modal;
 }
 
 // Add View Encrypted button to file table
@@ -941,16 +1063,3 @@ function addViewEncryptedButton(row, file) {
     row.appendChild(btn);
 }
 
-// Patch renderFileTable to include the new button
-const originalRenderFileTable = window.renderFileTable;
-window.renderFileTable = function(files) {
-    originalRenderFileTable(files);
-    // Add View Encrypted button to each row
-    const table = document.getElementById('fileTable');
-    if (!table) return;
-    for (let i = 1; i < table.rows.length; i++) {
-        const row = table.rows[i];
-        const file = files[i - 1];
-        addViewEncryptedButton(row.insertCell(-1), file);
-    }
-};

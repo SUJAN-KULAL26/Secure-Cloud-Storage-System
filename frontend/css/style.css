@@ -2221,3 +2221,107 @@ button:hover,
   text-decoration: none;
   cursor: pointer;
 }
+
+/* FINAL FIX FOR ACTION COLUMN ALIGNMENT */
+
+.file-table th:last-child,
+.file-table td:last-child {
+    text-align: center;
+    vertical-align: middle;
+    width: 380px;
+}
+
+.file-table td:last-child .button-row {
+    display: grid;
+    grid-template-columns: repeat(2, 160px);
+    justify-content: center;
+    gap: 12px;
+}
+
+.file-table td:last-child .action-btn {
+    width: 160px;
+    height: 52px;
+}
+
+/* ENCRYPTED MODAL */
+
+.encrypted-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(6px);
+
+    justify-content: center;
+    align-items: center;
+}
+
+.encrypted-modal-content {
+    width: 90%;
+    max-width: 800px;
+
+    background: #081526;
+
+    border: 1px solid rgba(255,255,255,0.08);
+
+    border-radius: 24px;
+
+    padding: 24px;
+
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+
+.encrypted-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 20px;
+}
+
+.encrypted-modal-header h2 {
+    color: white;
+    margin: 0;
+}
+
+.close-modal-btn {
+    width: 42px;
+    height: 42px;
+
+    border-radius: 50%;
+    border: none;
+
+    background: rgba(255,255,255,0.08);
+
+    color: white;
+
+    cursor: pointer;
+
+    font-size: 18px;
+}
+
+.close-modal-btn:hover {
+    background: rgba(255,255,255,0.16);
+}
+
+#encryptedText {
+    width: 100%;
+    height: 300px;
+
+    background: #020b16;
+
+    border: 1px solid rgba(255,255,255,0.08);
+
+    border-radius: 16px;
+
+    padding: 16px;
+
+    color: #00ffd0;
+
+    font-size: 14px;
+
+    resize: none;
+
+    outline: none;
+}
