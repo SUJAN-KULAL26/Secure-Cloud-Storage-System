@@ -121,78 +121,91 @@ public class FileController {
         @RequestParam(required = false) Integer maxDownloads,
         @RequestParam(required = false) String expiresAt,
         HttpServletRequest request
-) {
-    String normalizedEmail = email == null ? "" : email.trim();
-    if (normalizedEmail.isBlank()) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Recipient email is required");
-    }
+    ) {
+        System.out.println("shareFile called with fileId=" + fileId + ", email=" + email);
 
-    String normalizedPermission = permission == null ? "VIEW" : permission.trim().toUpperCase();
-    if (!"VIEW".equals(normalizedPermission) && !"EDIT".equals(normalizedPermission)) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Permission must be VIEW or EDIT");
-    }
-
-    if (maxDownloads != null && maxDownloads < 1) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("maxDownloads must be at least 1");
-    }
-
-    Instant expiresAtInstant = null;
-    if (expiresAt != null && !expiresAt.isBlank()) {
-        try {
-            expiresAtInstant = Instant.parse(expiresAt.trim());
-        } catch (DateTimeParseException ex) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("expiresAt must be a valid ISO-8601 datetime (for example 2026-04-16T12:00:00Z)");
+        String normalizedEmail = email == null ? "" : email.trim();
+        if (normalizedEmail.isBlank()) {
+            System.out.println("shareFile failed: Recipient email is required");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Recipient email is required");
         }
 
-        if (!expiresAtInstant.isAfter(Instant.now())) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("expiresAt must be in the future");
+        String normalizedPermission = permission == null ? "VIEW" : permission.trim().toUpperCase();
+        if (!"VIEW".equals(normalizedPermission) && !"EDIT".equals(normalizedPermission)) {
+            System.out.println("shareFile failed: Permission must be VIEW or EDIT");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Permission must be VIEW or EDIT");
         }
-    }
+
+        if (maxDownloads != null && maxDownloads < 1) {
+            System.out.println("shareFile failed: maxDownloads must be at least 1");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("maxDownloads must be at least 1");
+        }
+
+        Instant expiresAtInstant = null;
+        if (expiresAt != null && !expiresAt.isBlank()) {
+            try {
+                expiresAtInstant = Instant.parse(expiresAt.trim());
+            } catch (DateTimeParseException ex) {
+                System.out.println("shareFile failed: expiresAt invalid");
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body("expiresAt must be a valid ISO-8601 datetime (for example 2026-04-16T12:00:00Z)");
+            }
+
+            if (!expiresAtInstant.isAfter(Instant.now())) {
+                System.out.println("shareFile failed: expiresAt must be in the future");
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body("expiresAt must be in the future");
+            }
+        }
 
         FileEntity file = fileRepository.findById(fileId).orElse(null);
         if (file == null) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-            .body("File not found");
+            System.out.println("shareFile failed: File not found");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body("File not found");
         }
 
-    FileShare share = fileShareRepository.findByFileIdAndSharedWith(fileId, normalizedEmail);
-    boolean alreadyShared = share != null;
+        FileShare share = fileShareRepository.findByFileIdAndSharedWith(fileId, normalizedEmail);
+        boolean alreadyShared = share != null;
 
-    if (!alreadyShared) {
-        String token = UUID.randomUUID().toString();
-        share = new FileShare();
-        share.setFileId(fileId);
-        share.setSharedWith(normalizedEmail);
-        share.setPublicToken(token);
+        if (!alreadyShared) {
+            String token = UUID.randomUUID().toString();
+            share = new FileShare();
+            share.setFileId(fileId);
+            share.setSharedWith(normalizedEmail);
+            share.setPublicToken(token);
+        }
+
+        share.setPermission(normalizedPermission);
+        share.setMaxDownloads(maxDownloads);
+        share.setExpiresAt(expiresAtInstant);
+        share.setExpiryAction("BLOCK");
+        if (share.getDownloadCount() == null) {
+            share.setDownloadCount(0);
+        }
+        fileShareRepository.save(share);
+
+        // Dynamically build the share link based on the request host
+        String baseUrl = request.getRequestURL().toString().replace(request.getRequestURI(), "");
+        String shareLink = baseUrl + "/api/public/download/" + share.getPublicToken();
+
+        // TEMP: Disable email sending for debugging
+        // boolean emailSent = emailService.sendShareLinkEmail(
+        //         normalizedEmail,
+        //         file.getFileName(),
+        //         file.getOwnerEmail(),
+        //         shareLink
+        // );
+        boolean emailSent = false;
+
+        System.out.println("shareFile completed for fileId=" + fileId + ", email=" + email);
+
+        if (emailSent) {
+            return ResponseEntity.ok("Share created successfully.");
+        }
+
+        return ResponseEntity.ok("Share saved. Email delivery is not configured in this environment. Share link: " + shareLink);
     }
-
-    share.setPermission(normalizedPermission);
-    share.setMaxDownloads(maxDownloads);
-    share.setExpiresAt(expiresAtInstant);
-    share.setExpiryAction("BLOCK");
-    if (share.getDownloadCount() == null) {
-        share.setDownloadCount(0);
-    }
-    fileShareRepository.save(share);
-
-    // Dynamically build the share link based on the request host
-    String baseUrl = request.getRequestURL().toString().replace(request.getRequestURI(), "");
-    String shareLink = baseUrl + "/api/public/download/" + share.getPublicToken();
-    boolean emailSent = emailService.sendShareLinkEmail(
-            normalizedEmail,
-            file.getFileName(),
-            file.getOwnerEmail(),
-            shareLink
-    );
-
-    if (emailSent) {
-        return ResponseEntity.ok("Share created successfully.");
-    }
-
-    return ResponseEntity.ok("Share saved. Email delivery is not configured in this environment. Share link: " + shareLink);
-}
 
     // View shared files
     @GetMapping("/shared-files")
