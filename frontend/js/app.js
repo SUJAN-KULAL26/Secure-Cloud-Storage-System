@@ -852,6 +852,7 @@ function initAppPage() {
         });
     }
 
+
     // Navbar and page button event listeners (declare each only once)
     const dashboardBtn = document.getElementById("dashboardBtn");
     if (dashboardBtn) dashboardBtn.addEventListener("click", goDashboard);
@@ -867,6 +868,13 @@ function initAppPage() {
 
     const shareBtn = document.getElementById("shareBtn");
     if (shareBtn) shareBtn.addEventListener("click", goShare);
+
+    // Header buttons (unique IDs)
+    const uploadBtnHeader = document.getElementById("uploadBtnHeader");
+    if (uploadBtnHeader) uploadBtnHeader.addEventListener("click", goUpload);
+
+    const shareBtnHeader = document.getElementById("shareBtnHeader");
+    if (shareBtnHeader) shareBtnHeader.addEventListener("click", goShare);
 
     if (document.getElementById("fileTableBody") || document.getElementById("uploadedFilesBody")) {
         loadFiles();
