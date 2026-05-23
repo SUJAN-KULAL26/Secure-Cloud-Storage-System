@@ -899,3 +899,58 @@ if (document.readyState === "loading") {
 } else {
     initApp();
 }
+
+// Modal creation for viewing encrypted file
+function createEncryptedModal() {
+    if (document.getElementById('encryptedModal')) return;
+    const modal = document.createElement('div');
+    modal.id = 'encryptedModal';
+    modal.className = 'modal';
+    modal.innerHTML = `
+        <div class="modal-content">
+            <span class="close" id="closeEncryptedModal">&times;</span>
+            <h2>Encrypted File (Base64)</h2>
+            <textarea id="encryptedBase64Text" readonly style="width:100%;height:200px;"></textarea>
+        </div>
+    `;
+    document.body.appendChild(modal);
+    document.getElementById('closeEncryptedModal').onclick = function() {
+        modal.style.display = 'none';
+    };
+    window.onclick = function(event) {
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    };
+}
+
+// Add View Encrypted button to file table
+function addViewEncryptedButton(row, file) {
+    const btn = document.createElement('button');
+    btn.textContent = 'View Encrypted';
+    btn.className = 'view-encrypted-btn';
+    btn.onclick = function() {
+        fetch(`/api/encrypted/${file.id}`)
+            .then(res => res.text())
+            .then(base64 => {
+                createEncryptedModal();
+                document.getElementById('encryptedBase64Text').value = base64;
+                document.getElementById('encryptedModal').style.display = 'block';
+            });
+    };
+    row.appendChild(btn);
+}
+
+// Patch renderFileTable to include the new button
+const originalRenderFileTable = window.renderFileTable;
+window.renderFileTable = function(files) {
+    originalRenderFileTable(files);
+    // Add View Encrypted button to each row
+    const table = document.getElementById('fileTable');
+    if (!table) return;
+    for (let i = 1; i < table.rows.length; i++) {
+        const row = table.rows[i];
+        const file = files[i - 1];
+        addViewEncryptedButton(row.insertCell(-1), file);
+    }
+};

@@ -30,6 +30,13 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.ResponseEntity;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Base64;
+import java.util.Optional;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -77,7 +84,25 @@ public class FileController {
     public List<FileEntity> getFiles(@RequestParam String email) {
         return fileService.getFilesByUser(email);
     }
-
+@GetMapping("/encrypted/{id}")
+public ResponseEntity<String> getEncryptedFileBase64(@PathVariable String id) {
+    try {
+        Optional<FileEntity> fileOpt = fileRepository.findById(id);
+        if (fileOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        FileEntity file = fileOpt.get();
+        Path filePath = Paths.get(file.getFilePath());
+        if (!Files.exists(filePath)) {
+            return ResponseEntity.notFound().build();
+        }
+        byte[] encryptedBytes = Files.readAllBytes(filePath);
+        String base64 = Base64.getEncoder().encodeToString(encryptedBytes);
+        return ResponseEntity.ok().body(base64);
+    } catch (Exception e) {
+        return ResponseEntity.status(500).body("Error: " + e.getMessage());
+    }
+}
     // Download file (WITH DECRYPTION)
     @GetMapping("/download/{id}")
     public ResponseEntity<ByteArrayResource> downloadFile(@PathVariable String id, HttpServletRequest request) throws Exception {
