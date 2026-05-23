@@ -444,7 +444,7 @@ async function loadSharedFiles() {
                     <div class="button-row">
                        <button class="action-btn open-link-btn"
         data-link="${encodeURIComponent(file.shareLink || "")}">
-    Open link
+    Download
 </button>
 
 <button class="action-btn copy-link-btn"
@@ -700,34 +700,9 @@ async function shareFile() {
             throw new Error(errorMessage);
         }
 
-        const responseText = typeof message === "string" ? message : "File shared successfully";
-        const linkMatch = responseText.match(/https?:\/\/\S+/);
-        const shareLink = linkMatch ? linkMatch[0].replace(/[),.]$/, "") : "";
-        const emailConfigured = /email sent to/i.test(responseText) || /email re-sent to/i.test(responseText);
-        const emailFallback = /email delivery is not configured/i.test(responseText);
-        const summaryText = responseText
-            .replace(/^Share link:\s*/i, "")
-            .replace(/\| Email sent to .*$/i, "")
-            .replace(/\| Email re-sent to .*$/i, "")
-            .replace(/\| Permission:\s*(VIEW|EDIT)$/i, "")
-            .trim();
-
-        if (emailFallback) {
-            showToast("Share saved", "Email is not configured here, but the share link is ready to copy.", "success");
-            setStatus(`${summaryText} (${permission.toLowerCase()} access selected)`, "success");
-            return;
-        }
-
-        const statusMessage = summaryText || "File shared successfully";
-
-        if (emailConfigured) {
-            showToast("Shared", `${statusMessage} (${permission.toLowerCase()} access selected).`, "success");
-            setStatus(`${statusMessage} (${permission.toLowerCase()} access selected)`, "success");
-            return;
-        }
-
-        showToast("Shared", "File shared successfully. Copy the link below if needed.", "success");
-        setStatus(`${statusMessage} (${permission.toLowerCase()} access selected)`, "success");
+        // Always show simple 'Share saved' message
+        showToast("Share saved", "The share link is ready to copy.", "success");
+        setStatus("Share saved.", "success");
     } catch (error) {
         console.error(error);
         showToast("Share failed", error.message || "Unable to share file.", "error");
