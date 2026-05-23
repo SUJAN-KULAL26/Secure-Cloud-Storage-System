@@ -785,7 +785,7 @@ function downloadFile(fileId) {
     .then(async response => {
         if (!response.ok) {
             const text = await response.text();
-            showToast("Download failed", text || `Error: ${response.status}", "error");
+            showToast("Download failed", text || `Error: ${response.status}`, "error");
             return;
         }
         const blob = await response.blob();
