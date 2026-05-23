@@ -701,44 +701,13 @@ async function shareFile() {
         }
 
         // Always show simple 'Share saved' message
+
         showToast("Share saved", "the share link is ready to copy.", "success");
         setStatus("Share saved.", "success");
     } catch (error) {
         console.error(error);
         showToast("Share failed", error.message || "Unable to share file.", "error");
         setStatus(error.message || "Unable to share file.", "error");
-    }
-}
-
-async function deleteFile(fileId) {
-    const email = getSessionEmail();
-
-    if (!email) {
-        window.location.href = "login.html";
-        return;
-    }
-
-    const confirmDelete = window.confirm("Delete this file permanently?");
-    if (!confirmDelete) {
-        return;
-    }
-
-    try {
-        const response = await fetch(`${BASE_URL}/file/${fileId}`, {
-            method: "DELETE"
-        });
-
-        const message = await readResponseBody(response);
-
-        if (!response.ok) {
-            throw new Error(typeof message === "string" ? message : message?.message || "Unable to delete file");
-        }
-
-        showToast("Deleted", typeof message === "string" ? message : "File deleted successfully.", "success");
-        loadFiles();
-    } catch (error) {
-        console.error(error);
-        showToast("Delete failed", error.message || "Unable to delete file.", "error");
     }
 }
 
