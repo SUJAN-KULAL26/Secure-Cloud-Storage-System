@@ -701,7 +701,7 @@ async function shareFile() {
         }
 
         // Always show simple 'Share saved' message
-        showToast("Share saved", "The share link is ready to copy.", "success");
+        showToast("Share saved", "the share link is ready to copy.", "success");
         setStatus("Share saved.", "success");
     } catch (error) {
         console.error(error);
