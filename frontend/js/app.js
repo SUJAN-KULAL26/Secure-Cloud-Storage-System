@@ -768,7 +768,47 @@ async function deleteFile(fileId) {
 }
 
 function downloadFile(fileId) {
-    window.open(`${BASE_URL}/download/${fileId}`, "_blank", "noopener,noreferrer");
+    // Get the logged-in user's email
+    const email = getSessionEmail();
+    if (!email) {
+        showToast("Not signed in", "You must be signed in to download your files.", "error");
+        return;
+    }
+
+    // Use fetch to send X-User-Email header and trigger download
+    fetch(`${BASE_URL}/download/${fileId}`, {
+        method: "GET",
+        headers: {
+            "X-User-Email": email
+        }
+    })
+    .then(async response => {
+        if (!response.ok) {
+            const text = await response.text();
+            showToast("Download failed", text || `Error: ${response.status}", "error");
+            return;
+        }
+        const blob = await response.blob();
+        // Try to get filename from Content-Disposition header
+        let filename = `downloaded-file-${fileId}`;
+        const disposition = response.headers.get("Content-Disposition");
+        if (disposition && disposition.includes("filename=")) {
+            filename = disposition.split("filename=")[1].replace(/['\"]/g, "").trim();
+        }
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }, 100);
+    })
+    .catch(err => {
+        showToast("Download failed", err.message || "Unknown error", "error");
+    });
 }
 
 function revokeAccess(button) {
