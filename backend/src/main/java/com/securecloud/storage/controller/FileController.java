@@ -83,28 +83,41 @@ public class FileController {
     public ResponseEntity<ByteArrayResource> downloadFile(@PathVariable String id, HttpServletRequest request) throws Exception {
 
         FileEntity fileEntity = fileService.getFileById(id);
-
         if (fileEntity == null) {
             return ResponseEntity.notFound().build();
         }
 
         Path path = Paths.get(fileEntity.getFilePath());
-
         if (!Files.exists(path)) {
             return ResponseEntity.notFound().build();
         }
 
+        // Get the email of the requester from a header (e.g., X-User-Email) or session
+        String requesterEmail = request.getHeader("X-User-Email");
+        // If not provided in header, optionally try to get from query param for local testing
+        if (requesterEmail == null || requesterEmail.isBlank()) {
+            requesterEmail = request.getParameter("email");
+        }
+
+        // If the requester is the owner, always allow download
+        if (requesterEmail != null && requesterEmail.equalsIgnoreCase(fileEntity.getOwnerEmail())) {
+            byte[] encryptedData = Files.readAllBytes(path);
+            byte[] decryptedData = FileEncryptionUtil.decrypt(encryptedData);
+            ByteArrayResource resource = new ByteArrayResource(decryptedData);
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION,
+                            "attachment; filename=\"" + fileEntity.getFileName() + "\"")
+                    .contentLength(decryptedData.length)
+                    .body(resource);
+        }
+
+        // Otherwise, enforce anomaly detection for non-owners
         User owner = userRepository.findByEmail(fileEntity.getOwnerEmail());
         anomalyDetectionService.validateAndTrackDownload(owner, request);
 
-        // Read encrypted file
         byte[] encryptedData = Files.readAllBytes(path);
-
-        // Decrypt file
         byte[] decryptedData = FileEncryptionUtil.decrypt(encryptedData);
-
         ByteArrayResource resource = new ByteArrayResource(decryptedData);
-
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION,
                         "attachment; filename=\"" + fileEntity.getFileName() + "\"")
