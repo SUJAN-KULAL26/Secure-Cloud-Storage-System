@@ -58,14 +58,22 @@ https://secure-cloud-storage-system.onrender.com;
                 <label for="shareEmail">Recipient email</label>
                 <input type="email" id="shareEmail" class="compact-input" placeholder="Enter user email">
             </div>
-            <div class="input-group">
-                <label for="permission">Permission</label>
-                <select id="permission">
-                    <option value="VIEW">View only</option>
-                    <option value="EDIT">Edit</option>
-                </select>
-                <p class="helper-text">View only limits share mode in the app. Once a file is downloaded on someone's device, local edits cannot be technically blocked.</p>
-            </div>
+           <div class="input-group">
+    <label>Permission</label>
+
+    <input
+        type="text"
+        value="View only"
+        class="compact-input"
+        readonly
+    >
+
+    <p class="helper-text">
+        View only limits share mode in the app.
+        Once a file is downloaded on someone's device,
+        local edits cannot be technically blocked.
+    </p>
+</div>
             <div class="input-group">
                 <label for="maxDownloads">Max downloads for this recipient</label>
                 <input type="number" id="maxDownloads" class="compact-input" placeholder="Optional (leave blank for unlimited)" min="1">
