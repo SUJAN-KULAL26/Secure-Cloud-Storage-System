@@ -506,7 +506,7 @@ async function loadSharedFiles() {
     Download
 </button>
 
-<button class="action-btn delete-btn"
+<button class="action-btn btn-danger delete-btn"
         data-token="${file.publicToken}">
     Delete
 </button>
