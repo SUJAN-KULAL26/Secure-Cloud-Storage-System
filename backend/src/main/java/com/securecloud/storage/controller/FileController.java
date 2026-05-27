@@ -344,24 +344,39 @@ public ResponseEntity<ByteArrayResource> publicDownload(@PathVariable String tok
     enforceShareConstraints(share);
 
     User recipient = userRepository.findByEmail(share.getSharedWith());
-    boolean recipientWasSuspicious = recipient != null && recipient.isSuspicious();
+
+if (recipient != null) {
+
+    boolean recipientWasSuspicious = recipient.isSuspicious();
+
     try {
+
         anomalyDetectionService.validateAndTrackDownload(recipient, request);
+
     } catch (ResponseStatusException ex) {
-        if (!recipientWasSuspicious && recipient != null && recipient.isSuspicious()) {
+
+        if (!recipientWasSuspicious && recipient.isSuspicious()) {
+
             activityLogService.log(
-                    file.getOwnerEmail(),
-                    "RECIPIENT_SUSPICIOUS",
-                    "Recipient " + recipient.getEmail() + " flagged suspicious while accessing shared file "
-                            + file.getFileName() + ". Reason: " + recipient.getSuspiciousReason()
+                file.getOwnerEmail(),
+                "RECIPIENT_SUSPICIOUS",
+                "Recipient " + recipient.getEmail() +
+                " flagged suspicious while accessing shared file " +
+                file.getFileName()
             );
         }
+
         throw ex;
     }
+}
 
     Path path = Paths.get(file.getFilePath());
 
-    byte[] encryptedData = Files.readAllBytes(path);
+if (!Files.exists(path)) {
+    return ResponseEntity.notFound().build();
+}
+
+byte[] encryptedData = Files.readAllBytes(path);
 
     byte[] decryptedData = FileEncryptionUtil.decrypt(encryptedData);
 

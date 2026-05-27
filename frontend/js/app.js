@@ -1,4 +1,5 @@
-const BASE_URL = "https://secure-cloud-storage-system.onrender.com/api";
+const BASE_URL =
+"http://localhost:8080/api";
 const SESSION_KEYS = {
     token: "token",
     email: "userEmail",
@@ -377,16 +378,31 @@ document.querySelectorAll(".encrypted-btn").forEach(button => {
     button.addEventListener("click", async () => {
         try {
            const response = await fetch(
-    `${BASE_URL}/file/encrypted/${button.dataset.id}`
+     `${BASE_URL}/encrypted/${button.dataset.id}`
 );
 
 if (!response.ok) {
     throw new Error("Failed endpoint");
 }
 
-            const base64 = await response.text();
-            const modal = createEncryptedModal();
-            const textArea = document.getElementById("encryptedBase64Text");
+           const base64 = await response.text();
+
+createEncryptedModal();
+
+const modal =
+    document.getElementById("encryptedModal");
+
+
+const textArea =
+    document.getElementById("encryptedText");
+
+if (!textArea) {
+    throw new Error("Textarea not found");
+}
+
+textArea.value = base64;
+
+modal.style.display = "flex";
            
         } catch (error) {
             console.error(error);
@@ -969,78 +985,20 @@ if (document.readyState === "loading") {
 // Modal creation for viewing encrypted file
 function createEncryptedModal() {
 
-    let modal = document.getElementById("encryptedModal");
-
-    if (!modal) {
-
-        modal = document.createElement("div");
-
-        modal.id = "encryptedModal";
-
-        modal.className = "modal";
-        modal.style.display = "none";
-modal.style.position = "fixed";
-modal.style.top = "0";
-modal.style.left = "0";
-modal.style.width = "100%";
-modal.style.height = "100%";
-modal.style.background = "rgba(0,0,0,0.7)";
-modal.style.justifyContent = "center";
-modal.style.alignItems = "center";
-modal.style.zIndex = "9999";
-document.body.appendChild(modal);
-        modal.innerHTML = `
-         <div
-    class="modal-content"
-    style="
-        background:#081121;
-        padding:30px;
-        width:70%;
-        border-radius:20px;
-        position:relative;
-    "
->
-                <span class="close" id="closeEncryptedModal">&times;</span>
-
-                <h2>Encrypted File (Base64)</h2>
-
-                <textarea
-                    id="encryptedBase64Text"
-                    readonly
-                    style="
-                        width:100%;
-                        height:250px;
-                        background:#081121;
-                        color:#00ffcc;
-                        border:none;
-                        padding:16px;
-                        border-radius:12px;
-                        font-family:monospace;
-                    "
-                ></textarea>
-
-            </div>
-        `;
-
-        
-
-        document
-            .getElementById("closeEncryptedModal")
-            .addEventListener("click", () => {
-
-                modal.style.display = "none";
-
-            });
-
-        window.addEventListener("click", (event) => {
-
+    const modal = document.getElementById("encryptedModal");
+    const closeBtn = document.getElementById("closeEncryptedModal");
+    if (modal && closeBtn) {
+        // Always attach the close event handler (in case it was not attached yet)
+        closeBtn.onclick = () => {
+            modal.style.display = "none";
+        };
+        // Optional: clicking outside modal closes it
+        window.onclick = (event) => {
             if (event.target === modal) {
-
                 modal.style.display = "none";
-
             }
-
-        });
+        };
+        modal.style.display = "flex";
     }
 
     return modal;
@@ -1052,12 +1010,12 @@ function addViewEncryptedButton(row, file) {
     btn.textContent = 'View Encrypted';
     btn.className = 'view-encrypted-btn';
     btn.onclick = function() {
-        fetch(`/api/encrypted/${file.id}`)
+fetch(`${BASE_URL}/encrypted/${file.id}`)
             .then(res => res.text())
             .then(base64 => {
                 createEncryptedModal();
                 document.getElementById('encryptedBase64Text').value = base64;
-                document.getElementById('encryptedModal').style.display = 'block';
+                document.getElementById('encryptedModal').style.display = 'flex';
             });
     };
     row.appendChild(btn);
