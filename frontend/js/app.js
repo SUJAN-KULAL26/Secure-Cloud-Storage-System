@@ -485,9 +485,9 @@ async function loadSharedFiles() {
     Download
 </button>
 
-<button class="action-btn copy-link-btn"
+<button class="action-btn delete-btn"
         data-link="${encodeURIComponent(file.shareLink || "")}">
-    Copy link
+    Delete
 </button>
                     </div>
                 </td>
@@ -499,9 +499,9 @@ async function loadSharedFiles() {
     });
 });
 
-document.querySelectorAll(".copy-link-btn").forEach(button => {
+document.querySelectorAll(".delete-btn").forEach(button => {
     button.addEventListener("click", () => {
-        copySharedFileLink(button.dataset.link);
+        deleteSharedFile(button.dataset.link);
     });
 });
     } catch (error) {
@@ -1021,3 +1021,55 @@ fetch(`${BASE_URL}/encrypted/${file.id}`)
     row.appendChild(btn);
 }
 
+async function deleteSharedFile(encodedLink) {
+
+    const confirmDelete = confirm(
+        "Are you sure you want to delete this shared file?"
+    );
+
+    if (!confirmDelete) {
+        return;
+    }
+
+    try {
+
+        const shareLink = decodeURIComponent(encodedLink || "");
+
+        const token = shareLink.substring(
+            shareLink.lastIndexOf("/") + 1
+        );
+
+        console.log("DELETE TOKEN:", token);
+
+        const response = await fetch(
+            `${BASE_URL}/share/${token}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        const message = await response.text();
+
+        if (!response.ok) {
+            throw new Error(message || "Delete failed");
+        }
+
+        showToast(
+            "Deleted",
+            "Shared file removed successfully.",
+            "success"
+        );
+
+        loadSharedFiles();
+
+    } catch (error) {
+
+        console.error(error);
+
+        showToast(
+            "Delete failed",
+            error.message || "Unable to delete shared file.",
+            "error"
+        );
+    }
+}

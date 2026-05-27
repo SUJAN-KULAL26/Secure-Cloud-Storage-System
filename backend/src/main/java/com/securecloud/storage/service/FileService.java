@@ -6,6 +6,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 
 import com.securecloud.storage.model.FileEntity;
+import com.securecloud.storage.model.FileShare;
+import com.securecloud.storage.repository.FileShareRepository;
 import com.securecloud.storage.repository.FileRepository;
 import com.securecloud.storage.util.FileEncryptionUtil;
 
@@ -18,7 +20,8 @@ public class FileService {
 
     @Autowired
     private FileRepository fileRepository;
-
+    @Autowired
+private FileShareRepository fileShareRepository;
     // Get all files uploaded by a user
     public List<FileEntity> getFilesByUser(String email) {
         return fileRepository.findByOwnerEmail(email);
@@ -70,4 +73,21 @@ public class FileService {
             fileRepository.deleteById(id);
         }
     }
+
+
+    // Delete shared file
+public boolean deleteSharedFile(String token) {
+
+    FileShare sharedFile =
+            fileShareRepository.findByPublicToken(token);
+
+    if (sharedFile != null) {
+
+        fileShareRepository.delete(sharedFile);
+
+        return true;
+    }
+
+    return false;
+}
 }
