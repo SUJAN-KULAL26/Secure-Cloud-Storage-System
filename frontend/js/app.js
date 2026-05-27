@@ -1067,13 +1067,7 @@ fetch(`${BASE_URL}/encrypted/${file.id}`)
 
 async function deleteSharedFile(encodedLink) {
 
-    const confirmDelete = confirm(
-        "Are you sure you want to delete this shared file?"
-    );
-
-    if (!confirmDelete) {
-        return;
-    }
+    // Confirmation is now handled by the custom modal, not native confirm().
 
     try {
 
