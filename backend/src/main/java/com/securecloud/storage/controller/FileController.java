@@ -409,29 +409,14 @@ byte[] encryptedData = Files.readAllBytes(path);
 @DeleteMapping("/share/{token}")
 public ResponseEntity<String> deleteSharedFile(@PathVariable String token) {
 
-    System.out.println("DELETE REQUEST TOKEN = " + token);
-
-    List<FileShare> allShares = fileShareRepository.findAll();
-
-    System.out.println("==== TOKENS IN DATABASE ====");
-
-    for (FileShare s : allShares) {
-        System.out.println(s.getPublicToken());
-    }
-
     FileShare share = fileShareRepository.findByPublicToken(token);
 
     if (share == null) {
-
-        System.out.println("TOKEN NOT FOUND");
-
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body("Shared file not found");
     }
 
     fileShareRepository.delete(share);
-
-    System.out.println("SHARE DELETED SUCCESSFULLY");
 
     return ResponseEntity.ok("Shared file deleted successfully");
 }

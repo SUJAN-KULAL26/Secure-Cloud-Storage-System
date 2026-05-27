@@ -1,3 +1,30 @@
+// --- Custom Delete Confirmation Modal Logic ---
+let deleteToken = null;
+function showDeleteModal(token) {
+    deleteToken = token;
+    document.getElementById('deleteModal').style.display = 'flex';
+}
+if (typeof window !== 'undefined') {
+    window.addEventListener('DOMContentLoaded', () => {
+        const cancelBtn = document.getElementById('cancelDeleteBtn');
+        const confirmBtn = document.getElementById('confirmDeleteBtn');
+        if (cancelBtn) {
+            cancelBtn.onclick = function() {
+                document.getElementById('deleteModal').style.display = 'none';
+                deleteToken = null;
+            };
+        }
+        if (confirmBtn) {
+            confirmBtn.onclick = function() {
+                if (deleteToken) {
+                    deleteSharedFile(deleteToken);
+                    document.getElementById('deleteModal').style.display = 'none';
+                    deleteToken = null;
+                }
+            };
+        }
+    });
+}
 const BASE_URL =
 "https://secure-cloud-storage-system.onrender.com/api";
 const SESSION_KEYS = {
@@ -486,7 +513,7 @@ async function loadSharedFiles() {
 </button>
 
 <button class="action-btn delete-btn"
-        data-link="${encodeURIComponent(file.shareLink || "")}">
+        data-token="${file.publicToken}">
     Delete
 </button>
                     </div>
@@ -501,9 +528,38 @@ async function loadSharedFiles() {
 
 document.querySelectorAll(".delete-btn").forEach(button => {
     button.addEventListener("click", () => {
-        deleteSharedFile(button.dataset.link);
+        showDeleteModal(button.dataset.token);
     });
 });
+    // Delete shared file by token (used by modal)
+    async function deleteSharedFile(token) {
+        const email = getSessionEmail();
+        if (!email) {
+            showToast("Not signed in", "Please login again.", "error");
+            return;
+        }
+        try {
+            const response = await fetch(
+                `${BASE_URL}/share/${token}`,
+                {
+                    method: "DELETE"
+                }
+            );
+            const message = await response.text();
+            if (!response.ok) {
+                throw new Error(message || "Delete failed");
+            }
+            showToast("File deleted", "The shared file was deleted successfully.", "success");
+            loadSharedFiles();
+        } catch (error) {
+            console.error(error);
+            showToast(
+                "Delete failed",
+                error.message || "Unable to delete shared file.",
+                "error"
+            );
+        }
+    }
     } catch (error) {
         console.error(error);
         tableBody.innerHTML = `
