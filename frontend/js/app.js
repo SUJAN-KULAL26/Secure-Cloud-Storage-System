@@ -1,8 +1,11 @@
-// --- Custom Delete Confirmation Modal Logic ---
+// --- Unified Custom Delete Confirmation Modal Logic ---
 let deleteToken = null;
-function showDeleteModal(token) {
-    deleteToken = token;
-    document.getElementById('deleteModal').style.display = 'flex';
+let deleteType = null; // 'file' or 'shared'
+function showDeleteModal(tokenOrId, type = 'file') {
+    deleteToken = tokenOrId;
+    deleteType = type;
+    const modal = document.getElementById('deleteModal');
+    if (modal) modal.style.display = 'flex';
 }
 if (typeof window !== 'undefined') {
     window.addEventListener('DOMContentLoaded', () => {
@@ -12,14 +15,20 @@ if (typeof window !== 'undefined') {
             cancelBtn.onclick = function() {
                 document.getElementById('deleteModal').style.display = 'none';
                 deleteToken = null;
+                deleteType = null;
             };
         }
         if (confirmBtn) {
             confirmBtn.onclick = function() {
                 if (deleteToken) {
-                    deleteSharedFile(deleteToken);
+                    if (deleteType === 'shared') {
+                        deleteSharedFile(deleteToken);
+                    } else {
+                        deleteFile(deleteToken);
+                    }
                     document.getElementById('deleteModal').style.display = 'none';
                     deleteToken = null;
+                    deleteType = null;
                 }
             };
         }
@@ -363,11 +372,10 @@ function renderFileTable(files, tableBody, options = {}) {
         const safeOwner = escapeHtml(file.ownerEmail || file.owner || "You");
         const safePath = escapeHtml(file.filePath || "-");
         const buttons = [
-    `<button class="action-btn download-btn" data-id="${file.id}">Download</button>`,
-     `<button class="action-btn encrypted-btn" data-id="${file.id}">Encrypted</button>`,
-    `<button class="action-btn share-btn">Share</button>`
-];
-
+            `<button class="action-btn download-btn" data-id="${file.id}">Download</button>`,
+            `<button class="action-btn encrypted-btn" data-id="${file.id}">Encrypted</button>`,
+            `<button class="action-btn share-btn">Share</button>`
+        ];
         if (allowDelete) {
             buttons.push(`<button class="action-btn delete delete-btn" data-id="${file.id}">Delete</button>`);
         }
@@ -384,59 +392,45 @@ function renderFileTable(files, tableBody, options = {}) {
         `;
     }).join("");
     // ADD HERE
-document.querySelectorAll(".download-btn").forEach(button => {
-    button.addEventListener("click", () => {
-        downloadFile(button.dataset.id);
+    document.querySelectorAll(".download-btn").forEach(button => {
+        button.addEventListener("click", () => {
+            downloadFile(button.dataset.id);
+        });
     });
-});
-
-document.querySelectorAll(".delete-btn").forEach(button => {
-    button.addEventListener("click", () => {
-        deleteFile(button.dataset.id);
+    document.querySelectorAll(".delete-btn").forEach(button => {
+        button.addEventListener("click", () => {
+            showDeleteModal(button.dataset.id, 'file');
+        });
     });
-});
-
-document.querySelectorAll(".share-btn").forEach(button => {
-    button.addEventListener("click", () => {
-        window.location.href = "share.html";
+    document.querySelectorAll(".share-btn").forEach(button => {
+        button.addEventListener("click", () => {
+            window.location.href = "share.html";
+        });
     });
-});
-document.querySelectorAll(".encrypted-btn").forEach(button => {
-    button.addEventListener("click", async () => {
-        try {
-           const response = await fetch(
-     `${BASE_URL}/encrypted/${button.dataset.id}`
-);
-
-if (!response.ok) {
-    throw new Error("Failed endpoint");
-}
-
-           const base64 = await response.text();
-
-createEncryptedModal();
-
-const modal =
-    document.getElementById("encryptedModal");
-
-
-const textArea =
-    document.getElementById("encryptedText");
-
-if (!textArea) {
-    throw new Error("Textarea not found");
-}
-
-textArea.value = base64;
-
-modal.style.display = "flex";
-           
-        } catch (error) {
-            console.error(error);
-            alert("Failed to load encrypted file.");
-        }
+    document.querySelectorAll(".encrypted-btn").forEach(button => {
+        button.addEventListener("click", async () => {
+            try {
+                const response = await fetch(
+                    `${BASE_URL}/encrypted/${button.dataset.id}`
+                );
+                if (!response.ok) {
+                    throw new Error("Failed endpoint");
+                }
+                const base64 = await response.text();
+                createEncryptedModal();
+                const modal = document.getElementById("encryptedModal");
+                const textArea = document.getElementById("encryptedText");
+                if (!textArea) {
+                    throw new Error("Textarea not found");
+                }
+                textArea.value = base64;
+                modal.style.display = "flex";
+            } catch (error) {
+                console.error(error);
+                alert("Failed to load encrypted file.");
+            }
+        });
     });
-});
 }
 
 async function loadFiles() {
@@ -528,7 +522,7 @@ async function loadSharedFiles() {
 
 document.querySelectorAll(".delete-btn").forEach(button => {
     button.addEventListener("click", () => {
-        showDeleteModal(button.dataset.token);
+        showDeleteModal(button.dataset.token, 'shared');
     });
 });
     // Delete shared file by token (used by modal)
@@ -850,16 +844,10 @@ function downloadFile(fileId) {
 }
 async function deleteFile(fileId) {
 
-    const email = getSessionEmail();
 
+    const email = getSessionEmail();
     if (!email) {
         showToast("Not signed in", "Please login again.", "error");
-        return;
-    }
-
-    const confirmed = confirm("Are you sure you want to delete this file?");
-
-    if (!confirmed) {
         return;
     }
 
