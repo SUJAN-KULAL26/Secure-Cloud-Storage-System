@@ -248,10 +248,20 @@ async function loginUser(event) {
 
     const email = document.getElementById("email")?.value.trim();
     const password = document.getElementById("password")?.value;
+    const signInBtn = document.getElementById("signInBtn");
+    const spinner = document.getElementById("signInSpinner");
+    const btnText = document.getElementById("signInBtnText");
 
     if (!email || !password) {
         showToast("Missing fields", "Email and password are required.", "error");
         return;
+    }
+
+    // Show spinner and disable button
+    if (signInBtn && spinner && btnText) {
+        signInBtn.disabled = true;
+        spinner.style.display = "flex";
+        btnText.style.visibility = "hidden";
     }
 
     try {
@@ -283,6 +293,13 @@ async function loginUser(event) {
         console.error(error);
         showToast("Server error", "Unable to log in right now.", "error");
         setStatus("Server error. Please try again.", "error");
+    } finally {
+        // Hide spinner and enable button
+        if (signInBtn && spinner && btnText) {
+            signInBtn.disabled = false;
+            spinner.style.display = "none";
+            btnText.style.visibility = "visible";
+        }
     }
 }
 
@@ -445,7 +462,7 @@ async function loadFiles() {
     }
 
     try {
-        const response = await fetch(`${BASE_URL}/files?email=${encodeURIComponent(email)}`);
+            const response = await fetch(`${BASE_URL}/files?email=${encodeURIComponent(email)}`);
         const files = await response.json();
 
         renderFileTable(files, tableBody, { showPath: false, allowDelete: true, showId: true });
