@@ -330,17 +330,16 @@
     border: 1.5px solid #00e6d8;
 }
 .toolbar-actions .btn-ghost {
-    background: linear-gradient(90deg, #ff7eb3 0%, #65e7ff 100%);
-    color: #181c24;
-    border: 1.5px solid #ff7eb3;
-    box-shadow: 0 2px 12px 0 rgba(101,231,255,0.18);
+    background: rgba(255, 107, 129, 0.16);
+    color: #ffd0d8;
+    border: 1px solid rgba(255, 107, 129, 0.22);
+    box-shadow: none;
     transition: background 0.2s, color 0.2s, border 0.2s;
 }
 .toolbar-actions .btn-ghost:hover {
-    background: linear-gradient(90deg, #65e7ff 0%, #ff7eb3 100%);
+    background: rgba(255, 107, 129, 0.26);
     color: #fff;
-    border: 1.5px solid #65e7ff;
-    box-shadow: 0 4px 16px 0 rgba(255,126,179,0.18);
+    border: 1px solid rgba(255, 107, 129, 0.4);
 }
 /* Widen input fields for better placeholder visibility */
 /* Extra wide input fields for better placeholder visibility */
